@@ -1,0 +1,340 @@
+<!DOCTYPE html>
+<html lang="es"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>CubeLab · Mis tiempos</title>
+<style>
+:root{--bg1:#0f0c29;--bg2:#1b1650;--card:rgba(255,255,255,.07);--line:rgba(255,255,255,.12);--txt:#f4f4ff;--mut:#a9a8d6;--acc:#7c5cff;--c2:#00d4ff;--c3:#ff4d8d;--c4:#34e39a}
+*{box-sizing:border-box}input{-webkit-user-select:text;user-select:text}
+body{margin:0;font-family:"Segoe UI",Roboto,system-ui,sans-serif;color:var(--txt);min-height:100vh;background:radial-gradient(circle at 20% 0%,#2a2178 0,transparent 45%),radial-gradient(circle at 90% 100%,#5b1a6b 0,transparent 40%),linear-gradient(160deg,var(--bg1),var(--bg2));-webkit-user-select:none;user-select:none}
+header{display:flex;align-items:center;justify-content:space-between;padding:12px 20px;flex-wrap:wrap;gap:8px}
+h1{margin:0;font-size:22px;letter-spacing:.5px}
+h1 span{background:linear-gradient(90deg,var(--c2),var(--c3));-webkit-background-clip:text;background-clip:text;color:transparent}
+.badge{background:var(--card);border:1px solid var(--line);padding:6px 12px;border-radius:99px;font-size:14px}
+nav{display:flex;gap:6px;padding:0 20px;flex-wrap:wrap}
+nav button,.btn{background:var(--card);border:1px solid var(--line);color:var(--txt);padding:10px 16px;border-radius:12px;font-size:15px;cursor:pointer;transition:.15s}
+nav button:hover,.btn:hover{background:rgba(255,255,255,.15)}
+nav button.on{background:linear-gradient(90deg,var(--acc),var(--c2));border-color:transparent;font-weight:600}
+main{padding:16px 20px 40px;max-width:1100px;margin:auto}
+.tab{display:none}.tab.on{display:block}
+.picker{display:flex;justify-content:center;gap:22px;margin:6px 0 10px;flex-wrap:wrap}
+.pick{text-align:center;cursor:pointer;padding:10px 18px 8px;border-radius:18px;border:2px solid transparent;opacity:.55;transition:.2s;transform:scale(.88)}
+.pick.on{opacity:1;transform:scale(1.05);border-color:var(--cc);background:rgba(255,255,255,.07);box-shadow:0 0 28px -4px var(--cc)}
+.pick b{display:block;margin-top:6px;font-size:18px}
+.scene{width:80px;height:80px;perspective:420px;margin:18px auto 8px}
+.cube{width:100%;height:100%;position:relative;transform-style:preserve-3d;animation:spin 14s linear infinite;--s:80px}
+.pick:not(.on) .cube{animation-play-state:paused}
+.pick.on .cube{animation-duration:6s}
+.pick:hover .cube{animation-duration:3s}
+@keyframes spin{from{transform:rotateX(-28deg) rotateY(0)}to{transform:rotateX(-28deg) rotateY(360deg)}}
+.face{position:absolute;inset:0;display:grid;gap:2px;padding:2px;background:#0b0b14;border-radius:4px}
+.face i{border-radius:3px;display:block}
+.f0{transform:translateZ(40px)}.f1{transform:rotateY(180deg) translateZ(40px)}.f2{transform:rotateY(90deg) translateZ(40px)}.f3{transform:rotateY(-90deg) translateZ(40px)}.f4{transform:rotateX(90deg) translateZ(40px)}.f5{transform:rotateX(-90deg) translateZ(40px)}
+.scr{text-align:center;color:var(--mut);font-family:Consolas,monospace;font-size:17px;min-height:26px;margin:4px 10px;line-height:1.5}
+.scr.hide{filter:blur(7px)}
+.timerbox{margin:10px auto;border-radius:26px;text-align:center;padding:36px 10px;background:var(--card);border:2px solid var(--line);cursor:pointer;transition:.15s;touch-action:none}
+.timerbox .num{font-family:Consolas,"Courier New",monospace;font-size:clamp(64px,16vw,150px);font-weight:700;line-height:1}
+.timerbox .hint{color:var(--mut);margin-top:10px;font-size:15px}
+.timerbox.hold{border-color:#ff4d4d;box-shadow:0 0 40px -6px #ff4d4d}.timerbox.hold .num{color:#ff6b6b}
+.timerbox.ready{border-color:var(--c4);box-shadow:0 0 50px -4px var(--c4)}.timerbox.ready .num{color:var(--c4)}
+.timerbox.run .num{color:#fff}
+.timerbox.insp .num{color:#ffd24d}
+.after{display:flex;justify-content:center;gap:8px;margin:6px;min-height:42px;flex-wrap:wrap}
+.after .btn{padding:8px 14px}
+.cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:12px;margin-top:12px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:14px;text-align:center}
+.card small{color:var(--mut);display:block;font-size:13px}
+.card .v{font-size:28px;font-weight:700;font-family:Consolas,monospace;margin-top:4px}
+.card.pb{background:linear-gradient(135deg,rgba(124,92,255,.5),rgba(0,212,255,.3))}
+.hl{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:12px 16px;margin-top:12px;text-align:center}
+table{width:100%;border-collapse:collapse}
+th,td{padding:9px 8px;text-align:right;border-bottom:1px solid var(--line);font-family:Consolas,monospace}
+th{color:var(--mut);font-weight:500;font-family:inherit}
+td:first-child,th:first-child{text-align:left}
+tr.row{cursor:pointer}tr.row:hover{background:rgba(255,255,255,.07)}
+.pbrow td{color:var(--c4)}
+canvas{width:100%;height:320px;background:var(--card);border-radius:18px;border:1px solid var(--line)}
+input[type=text],input[type=number]{background:rgba(0,0,0,.3);border:1px solid var(--line);color:var(--txt);border-radius:10px;padding:10px;font-size:16px;width:110px}
+.bar{height:16px;border-radius:99px;background:rgba(255,255,255,.12);overflow:hidden;margin:8px 0}
+.bar div{height:100%;background:linear-gradient(90deg,var(--c2),var(--c4));width:0;transition:.5s}
+.badges{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:10px;margin-top:10px}
+.ach{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:12px;text-align:center;opacity:.35;filter:grayscale(1)}
+.ach.got{opacity:1;filter:none;border-color:var(--c4)}
+.ach span{font-size:30px;display:block}
+.sw{display:flex;gap:14px;justify-content:center;align-items:center;flex-wrap:wrap;margin-top:12px;color:var(--mut);font-size:14px}
+.sw label{cursor:pointer}
+.toast{position:fixed;left:50%;top:20px;transform:translate(-50%,-120px);background:linear-gradient(90deg,var(--acc),var(--c3));padding:14px 24px;border-radius:16px;font-size:20px;font-weight:700;transition:.4s;z-index:20}
+.toast.show{transform:translate(-50%,0)}
+#fx{position:fixed;inset:0;pointer-events:none;z-index:10}
+h2{margin:18px 0 8px;font-size:19px}
+.row2{display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+.btn.on{background:linear-gradient(90deg,var(--acc),var(--c2));border-color:transparent;font-weight:600}
+tr.me td{background:rgba(124,92,255,.28);font-weight:700}
+.medal{font-size:20px}
+#login{display:none}
+</style></head><body>
+<canvas id="fx" style="height:100%;width:100%;background:none;border:0;border-radius:0"></canvas>
+<div class="toast" id="toast"></div>
+<header><h1>🧊 Cube<span>Lab</span></h1><div class="row2"><div class="badge" id="sync">💾 local</div><div class="badge" id="streak">🔥 0 días</div><div class="badge" id="count">0 solves</div></div></header>
+<nav id="nav"><button data-t="timer" class="on">✍️ Anotar</button><button data-t="times">📋 Tiempos</button><button data-t="chart">📈 Progreso</button><button data-t="lb">🏅 Ranking</button><button data-t="goals">🎯 Metas y logros</button></nav>
+<div id="login" style="position:fixed;inset:0;z-index:30;background:rgba(10,8,40,.93);align-items:center;justify-content:center;padding:20px">
+ <div class="card" style="max-width:420px;width:100%;text-align:left;padding:22px;background:#1b1650">
+  <h2 style="margin-top:0">🏅 Entra al ranking</h2>
+  <p style="color:var(--mut)">Elige un <b>apodo</b> (nunca tu nombre real) y escribe el <b>código del grupo</b>. Solo se guardan tu apodo y tus tiempos.</p>
+  <input id="lnick" type="text" maxlength="16" autocomplete="off" placeholder="Tu apodo" style="width:100%;margin:6px 0">
+  <input id="lcode" type="text" autocomplete="off" placeholder="Código del grupo" style="width:100%;margin:6px 0">
+  <div id="lmsg" style="min-height:22px;color:#ff9fb8;font-size:14px;margin:4px 0"></div>
+  <div class="row2"><button class="btn on" id="lgo">Entrar</button><button class="btn" id="lskip">Ahora no</button></div>
+ </div></div>
+<main>
+<div class="picker" id="picker"></div>
+
+<section class="tab on" id="timer">
+ <div class="timerbox" id="tbox" style="cursor:default"><div class="num" id="num">0.00</div><div class="hint" id="hint">Escribe tu tiempo y presiona Enter</div></div>
+ <div class="row2" style="justify-content:center;margin-top:6px"><input id="ti" type="text" inputmode="decimal" autocomplete="off" placeholder="12.34  o  1:23.45" style="width:min(320px,60vw);font-size:26px;text-align:center"><button class="btn" id="addBtn" style="font-size:20px;background:linear-gradient(90deg,var(--acc),var(--c2));border:0">+ Añadir</button></div>
+ <div class="hint" style="text-align:center;color:var(--mut);font-size:14px;margin-top:8px">Segundos (12.34) o minutos:segundos (1:23.45). Escribe <b>dnf</b> si no valió, o agrega <b>+</b> al final (12.34+) si tuvo +2.</div>
+ <div class="after" id="after"></div>
+ <div class="cards" id="cards"></div>
+ <div class="hl" id="need"></div>
+</section>
+
+<section class="tab" id="times"><h2>Todos los tiempos <small id="tlabel" style="color:var(--mut)"></small></h2>
+ <div class="row2" style="margin-bottom:10px"><button class="btn" id="csv">⬇ Exportar CSV</button></div>
+ <table><thead><tr><th>#</th><th>Tiempo</th><th>ao5</th><th>ao12</th><th>Fecha</th></tr></thead><tbody id="tbody"></tbody></table>
+ <p style="color:var(--mut);font-size:14px">Toca un tiempo para ponerle +2, DNF o borrarlo. Las filas en verde fueron récords.</p>
+</section>
+
+<section class="tab" id="chart"><h2>Tu progreso <small id="clabel" style="color:var(--mut)"></small></h2>
+ <canvas id="cv" width="1000" height="320"></canvas>
+ <p style="color:var(--mut);font-size:14px"><span style="color:#00d4ff">●</span> cada solve &nbsp; <span style="color:#ff4d8d">●</span> ao5 &nbsp; <span style="color:#34e39a">●</span> ao12 (últimos 60 solves)</p>
+</section>
+
+<section class="tab" id="lb"><h2>Ranking <small id="lblabel" style="color:var(--mut)"></small></h2>
+ <div class="row2" style="margin-bottom:8px" id="lbm"><button class="btn on" data-m="single">Mejor tiempo</button><button class="btn" data-m="ao5">Mejor ao5</button><button class="btn" data-m="ao12">Mejor ao12</button></div>
+ <div class="row2" style="margin-bottom:10px" id="lbp"><button class="btn on" data-p="all">Siempre</button><button class="btn" data-p="week">Últimos 7 días</button><button class="btn" id="lbref">🔄 Actualizar</button></div>
+ <div class="hl" id="lbme" style="margin:0 0 10px"></div>
+ <table><thead><tr><th>#</th><th>Apodo</th><th>Resultado</th><th>Solves</th></tr></thead><tbody id="lbbody"></tbody></table>
+ <p style="color:var(--mut);font-size:14px" id="lbnote"></p>
+</section>
+
+<section class="tab" id="goals"><h2>Mi meta de ao5 <small id="glabel" style="color:var(--mut)"></small></h2>
+ <div class="row2"><input type="number" id="goalIn" step="0.1" min="0" placeholder="segundos"><button class="btn" id="goalBtn">Fijar meta</button></div>
+ <div class="bar"><div id="gbar"></div></div><div id="gtxt" style="color:var(--mut)"></div>
+ <h2>Logros</h2><div class="badges" id="badges"></div>
+ <h2>Cuenta</h2><div class="hl" id="acct" style="text-align:left"></div>
+ <h2>Datos</h2><button class="btn" id="wipe" style="border-color:#ff4d4d">🗑 Borrar todo</button>
+</section>
+</main>
+
+<script>
+const CATS={'2x2':{c:'#ff9f1c',n:2},'3x3':{c:'#7c5cff',n:3},'4x4':{c:'#00d4ff',n:4}};
+const COLS=['#1fbf4a','#2563eb','#e11d2e','#ff7a00','#f8f8f8','#ffd400'];
+let S=JSON.parse(localStorage.getItem('cubelab')||'null')||{solves:[],goals:{},cat:'3x3',opt:{insp:false,scr:true,cs:true},best:{}};
+S.queue=S.queue||[];
+const save=()=>localStorage.setItem('cubelab',JSON.stringify(S));
+const $=id=>document.getElementById(id);
+let cat=S.cat,scramble='',state='idle',holdT=null,t0=0,raf=0,inspT0=0,inspPen=0,ignoreUp=false,lastId=null;
+
+// ---------- cubos 3D ----------
+function buildCube(n){let h='<div class="scene"><div class="cube">';
+ for(let f=0;f<6;f++){h+=`<div class="face f${f}" style="grid-template-columns:repeat(${n},1fr);grid-template-rows:repeat(${n},1fr)">`+Array.from({length:n*n},()=>`<i style="background:${COLS[f]}"></i>`).join('')+'</div>'}
+ return h+'</div></div>'}
+function buildPicker(){$('picker').innerHTML=Object.keys(CATS).map(k=>`<div class="pick ${k===cat?'on':''}" data-k="${k}" style="--cc:${CATS[k].c}">${buildCube(CATS[k].n)}<b style="color:${CATS[k].c}">${k}</b></div>`).join('');
+ document.querySelectorAll('.pick').forEach(p=>p.onclick=()=>{cat=p.dataset.k;S.cat=cat;save();newScr();renderAll();buildPicker()})}
+
+function newScr(){}
+// ---------- estadísticas ----------
+const val=s=>s.pen==='DNF'?Infinity:s.t+(s.pen===2?2000:0);
+const list=()=>S.solves.filter(s=>s.cat===cat);
+function avgOf(vals){const n=vals.length;const k=n>=100?Math.ceil(n*.05):1;const v=[...vals].sort((a,b)=>a-b);
+ const mid=v.slice(k,n-k);if(mid.some(x=>x===Infinity))return Infinity;return mid.reduce((a,b)=>a+b,0)/mid.length}
+function aoAt(vs,i,n){if(i+1<n)return null;return avgOf(vs.slice(i+1-n,i+1))}
+const fmt=ms=>{if(ms===null||ms===undefined)return '—';if(ms===Infinity)return 'DNF';
+ if(ms>=60000){const m=Math.floor(ms/60000);return m+':'+((ms-m*60000)/1000).toFixed(2).padStart(5,'0')}return (ms/1000).toFixed(2)};
+function stats(){const L=list(),v=L.map(val);const fin=v.filter(x=>x<Infinity);
+ const cur=n=>v.length>=n?avgOf(v.slice(-n)):null;
+ let bestAo5=null;for(let i=4;i<v.length;i++){const a=aoAt(v,i,5);if(a<Infinity&&(bestAo5===null||a<bestAo5))bestAo5=a}
+ let mo3=v.length>=3?(v.slice(-3).some(x=>x===Infinity)?Infinity:v.slice(-3).reduce((a,b)=>a+b)/3):null;
+ return{L,v,pb:fin.length?Math.min(...fin):null,ao5:cur(5),ao12:cur(12),ao100:cur(100),bestAo5,mo3,mean:fin.length?fin.reduce((a,b)=>a+b)/fin.length:null}}
+
+function renderCards(){const s=stats();
+ const c=[['🏆 Mejor tiempo (PB)',s.pb,'pb'],['ao5 actual',s.ao5],['Mejor ao5',s.bestAo5],['ao12 actual',s.ao12],['mo3',s.mo3],['Promedio total',s.mean]];
+ if(s.v.length>=100)c.push(['ao100',s.ao100]);
+ $('cards').innerHTML=c.map(([t,v,k])=>`<div class="card ${k||''}"><small>${t}</small><div class="v">${fmt(v)}</div></div>`).join('');
+ $('count').textContent=S.solves.length+' solves';
+ // necesito
+ const g=S.goals[cat];let msg='';
+ if(s.v.length>=4){const last4=s.v.slice(-4);const pbNeed=s.pb;
+  let need=null;if(g){const tg=g*1000;
+   if(avgOf([...last4,0])>tg)need='no';else if(avgOf([...last4,1e7])<=tg)need='any';else{let lo=0,hi=1e7;for(let i=0;i<50;i++){const m=(lo+hi)/2;avgOf([...last4,m])<=tg?lo=m:hi=m}need=lo}}
+  msg=g?(need==='no'?`🎯 Para ao5 de ${g.toFixed(2)} s este grupo ya no alcanza. ¡Empieza uno nuevo!`:need==='any'?`🎯 Ya llevas el ao5 asegurado para tu meta de ${g.toFixed(2)} s`:`🎯 Para llegar a ao5 ${g.toFixed(2)} s necesitas <b>${fmt(need)}</b> o menos en el próximo solve`):'';
+  const sub=s.v.slice(-4);const need2=pbNeed?`⚡ Para romper tu PB en este solve: menos de <b>${fmt(pbNeed)}</b>`:'';
+  msg=[msg,need2].filter(Boolean).join('<br>')}
+ else msg=s.pb!==null?`⚡ Para romper tu PB: menos de <b>${fmt(s.pb)}</b>`:'Haz tu primer solve ✨';
+ $('need').innerHTML=msg}
+
+function renderTimes(){const s=stats();$('tlabel').textContent='· '+cat;let h='';let pbSoFar=Infinity;
+ const rows=[];s.L.forEach((x,i)=>{const v=s.v[i];const isPb=v<pbSoFar;if(v<pbSoFar)pbSoFar=v;rows.push({x,i,isPb,a5:aoAt(s.v,i,5),a12:aoAt(s.v,i,12)})});
+ rows.reverse().forEach(r=>{const d=new Date(r.x.d);h+=`<tr class="row ${r.isPb?'pbrow':''}" data-id="${r.x.id}"><td>${r.i+1}</td><td>${fmt(val(r.x))}${r.x.pen===2?'+':''}</td><td>${fmt(r.a5)}</td><td>${fmt(r.a12)}</td><td>${d.toLocaleDateString('es',{day:'numeric',month:'short'})}</td></tr>`});
+ $('tbody').innerHTML=h||'<tr><td colspan=5 style="text-align:center;color:var(--mut)">Aún no hay tiempos</td></tr>';
+ document.querySelectorAll('tr.row').forEach(r=>r.onclick=()=>{lastId=+r.dataset.id;showAfter(true);document.querySelector('[data-t=timer]').click()})}
+
+function renderChart(){const s=stats();$('clabel').textContent='· '+cat;const cv=$('cv'),g=cv.getContext('2d');g.clearRect(0,0,1000,320);
+ const n=Math.min(60,s.v.length);if(n<2){g.fillStyle='#a9a8d6';g.font='20px sans-serif';g.fillText('Haz al menos 2 solves para ver la gráfica',300,160);return}
+ const start=s.v.length-n;const pts=s.v.slice(start).map(x=>x===Infinity?null:x/1000);
+ const a5=s.v.map((_,i)=>aoAt(s.v,i,5)).slice(start).map(x=>x===null||x===Infinity?null:x/1000);
+ const a12=s.v.map((_,i)=>aoAt(s.v,i,12)).slice(start).map(x=>x===null||x===Infinity?null:x/1000);
+ const all=[...pts,...a5,...a12].filter(x=>x!==null);const mx=Math.max(...all),mn=Math.min(...all);const pad=(mx-mn)*.1||1;
+ const X=i=>50+i*(920/(n-1)),Y=v=>290-((v-(mn-pad))/((mx+pad)-(mn-pad)))*260;
+ g.strokeStyle='rgba(255,255,255,.1)';g.fillStyle='#a9a8d6';g.font='13px sans-serif';
+ for(let i=0;i<=4;i++){const v=mn-pad+((mx-mn+2*pad)*i/4);g.beginPath();g.moveTo(50,Y(v));g.lineTo(980,Y(v));g.stroke();g.fillText(v.toFixed(1),4,Y(v)+4)}
+ const line=(arr,col,w,dots)=>{g.strokeStyle=col;g.fillStyle=col;g.lineWidth=w;g.beginPath();let open=false;arr.forEach((v,i)=>{if(v===null){open=false;return}if(!open){g.moveTo(X(i),Y(v));open=true}else g.lineTo(X(i),Y(v))});g.stroke();
+  if(dots)arr.forEach((v,i)=>{if(v!==null){g.beginPath();g.arc(X(i),Y(v),3.5,0,7);g.fill()}})};
+ line(pts,'#00d4ff',1.5,true);line(a12,'#34e39a',3);line(a5,'#ff4d8d',3)}
+
+function renderGoals(){const s=stats();$('glabel').textContent='· '+cat;const g=S.goals[cat];$('goalIn').value=g||'';
+ if(g&&s.bestAo5!==null){const pct=Math.max(0,Math.min(100,g*1000/s.bestAo5*100));$('gbar').style.width=pct+'%';$('gtxt').textContent=`Mejor ao5: ${fmt(s.bestAo5)} · Meta: ${g.toFixed(2)} s · ${pct>=100?'¡LOGRADA! 🎉 Pon una nueva':Math.round(pct)+'%'}`}
+ else{$('gbar').style.width='0';$('gtxt').textContent=g?'Necesitas 5 solves para medir tu ao5':'Escribe una meta en segundos, por ejemplo 30'}
+ const N=S.solves.length;const days=streak();const bests=Object.keys(CATS).some(k=>S.best[k]);
+ const A=[['🧊','Primer solve',N>=1],['🔟','10 solves',N>=10],['💯','100 solves',N>=100],['🚀','500 solves',N>=500],['🔥','Racha 3 días',days>=3],['🌟','Racha 7 días',days>=7],['🏆','Rompió un PB',S.pbBroken>0],['🎯','Cumplió una meta',!!S.goalHit],['🧠','Probó los 3 cubos',new Set(S.solves.map(x=>x.cat)).size>=3]];
+ $('badges').innerHTML=A.map(([i,t,ok])=>`<div class="ach ${ok?'got':''}"><span>${i}</span>${t}</div>`).join('')}
+
+function streak(){const ds=new Set(S.solves.map(x=>new Date(x.d).toDateString()));let n=0,d=new Date();if(!ds.has(d.toDateString()))d.setDate(d.getDate()-1);
+ while(ds.has(d.toDateString())){n++;d.setDate(d.getDate()-1)}return n}
+function renderAll(){renderCards();renderTimes();renderChart();renderGoals();renderLB();renderAcct();$('streak').textContent='🔥 '+streak()+(streak()===1?' día':' días')}
+
+// ---------- anotar tiempos ----------
+const num=$('num'),hint=$('hint'),ti=$('ti');
+function parseT(s){s=s.trim().toLowerCase().replace(',','.');if(s==='dnf')return{t:0,pen:'DNF'};let pen=0;if(s.endsWith('+')){pen=2;s=s.slice(0,-1).trim()}
+ let sec,m=s.match(/^(\d+):(\d{1,2}(?:\.\d+)?)$/);if(m)sec=+m[1]*60+parseFloat(m[2]);else if(/^\d+(\.\d+)?$/.test(s))sec=parseFloat(s);else return null;
+ if(!(sec>0)||sec>3600)return null;return{t:Math.round(sec*1000),pen}}
+function addTime(){const p=parseT(ti.value);
+ if(!p){hint.textContent='⚠ No entendí ese tiempo. Prueba con 12.34 o 1:23.45';tb.style.borderColor='#ff4d4d';setTimeout(()=>tb.style.borderColor='',900);ti.focus();return}
+ const id=Date.now();const prev=stats().pb;const sol={id,cat,t:p.t,pen:p.pen,d:id,scr:''};S.solves.push(sol);qAdd(sol);lastId=id;
+ const nv=val(sol);const count=S.solves.filter(x=>x.cat===cat).length;
+ const isPb=nv<Infinity&&count>1&&nv<prev;
+ if(isPb){S.pbBroken=(S.pbBroken||0)+1;toast('🏆 ¡NUEVO RÉCORD! '+fmt(nv));boom()}
+ checkGoal();save();ti.value='';
+ num.textContent=nv===Infinity?'DNF':fmt(nv)+(sol.pen===2?'+':'');hint.textContent=cat+' · guardado ✔';
+ showAfter();renderAll();ti.focus()}
+const tb=$('tbox');
+function checkGoal(){const g=S.goals[cat];if(!g)return;const s=stats();if(s.ao5!==null&&s.ao5<=g*1000&&s.ao5!==Infinity&&!S.goalHit){S.goalHit=true;toast('🎯 ¡Meta lograda! ao5 '+fmt(s.ao5));boom()}}
+function showAfter(fromList){const x=S.solves.find(s=>s.id===lastId);if(!x){$('after').innerHTML='';return}
+ if(fromList){num.textContent=x.pen==='DNF'?'DNF':fmt(val(x))+(x.pen===2?'+':'');hint.textContent=x.cat+' · '+new Date(x.d).toLocaleString('es')}
+ $('after').innerHTML=`<button class="btn" data-a="p2">+2</button><button class="btn" data-a="dnf">DNF</button><button class="btn" data-a="del">🗑 Borrar este</button>`;
+ $('after').querySelectorAll('button').forEach(b=>b.onclick=()=>{const a=b.dataset.a;setTimeout(()=>{if(a==='del')qDel(x.id);else qUpd(x)},0);
+  if(a==='p2'&&x.t>0)x.pen=x.pen===2?0:2;if(a==='dnf')x.pen=(x.pen==='DNF'&&x.t>0)?0:'DNF';if(a==='del'){S.solves=S.solves.filter(s=>s.id!==x.id);$('after').innerHTML='';num.textContent='0.00';hint.textContent='Escribe tu tiempo y presiona Enter'}
+  else num.textContent=x.pen==='DNF'?'DNF':fmt(val(x))+(x.pen===2?'+':'');
+  save();renderAll()})}
+ti.addEventListener('keydown',e=>{if(e.key==='Enter')addTime()});
+$('addBtn').onclick=addTime;
+
+// ---------- UI ----------
+document.querySelectorAll('#nav button').forEach(b=>b.onclick=()=>{document.querySelectorAll('#nav button').forEach(x=>x.classList.remove('on'));b.classList.add('on');document.querySelectorAll('.tab').forEach(t=>t.classList.toggle('on',t.id===b.dataset.t));renderAll();if(b.dataset.t==='lb')loadLB()});
+$('goalBtn').onclick=()=>{const v=parseFloat($('goalIn').value);if(v>0){S.goals[cat]=v;S.goalHit=false;save();renderAll();toast('🎯 Meta fijada: '+v.toFixed(2)+' s')}};
+$('wipe').onclick=()=>{if(confirm('¿Borrar TODOS tus tiempos (también los del ranking)? No se puede deshacer.')){S={solves:[],goals:{},cat,opt:S.opt,best:{},user:S.user,queue:S.user?[{op:'delall'}]:[]};save();renderAll();flushQ()}};
+$('csv').onclick=()=>{const r=['cubo,tiempo_s,penalizacion,fecha,mezcla',...S.solves.map(x=>[x.cat,(val(x)/1000).toFixed(2),x.pen||'',new Date(x.d).toISOString(),'"'+x.scr+'"'].join(','))];
+ const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([r.join('\n')],{type:'text/csv'}));a.download='mis-tiempos-cubo.csv';a.click()};
+function toast(m){const t=$('toast');t.textContent=m;t.classList.add('show');setTimeout(()=>t.classList.remove('show'),3200)}
+
+// ---------- confeti ----------
+const fx=$('fx'),ctx=fx.getContext('2d');let parts=[];
+function rs(){fx.width=innerWidth;fx.height=innerHeight}rs();addEventListener('resize',rs);
+function boom(){for(let i=0;i<140;i++)parts.push({x:innerWidth/2,y:innerHeight/3,vx:(Math.random()-.5)*14,vy:Math.random()*-13-2,c:COLS[i%6],r:Math.random()*6+3,l:120});loop()}
+function loop(){ctx.clearRect(0,0,fx.width,fx.height);parts=parts.filter(p=>p.l>0);parts.forEach(p=>{p.x+=p.vx;p.y+=p.vy;p.vy+=.35;p.l--;ctx.fillStyle=p.c;ctx.fillRect(p.x,p.y,p.r,p.r)});if(parts.length)requestAnimationFrame(loop)}
+
+
+// ---------- nube y ranking ----------
+const API_URL='https://script.google.com/macros/s/AKfycbxaam9YY3LcpfrLIEetmZBJ_zEKmi1-1xUoWUiD_wHdd_GD_vAShLBFC8tJokVr3WjM/exec';
+const apiOn=()=>API_URL&&!API_URL.startsWith('PEGA');
+const NICK_RE=/^[A-Za-z0-9ÁÉÍÓÚÜáéíóúüñÑ][A-Za-z0-9ÁÉÍÓÚÜáéíóúüñÑ _-]{1,15}$/;
+async function apiPost(b){const r=await fetch(API_URL,{method:'POST',body:JSON.stringify(b)});return r.json()}
+async function apiGet(p){const u=new URL(API_URL);Object.entries(p).forEach(([k,v])=>u.searchParams.set(k,v));const r=await fetch(u);return r.json()}
+function setSync(t){$('sync').textContent=t}
+function updateBadge(){setSync(!apiOn()?'💾 local':S.user?(S.queue.length?'⏳ '+S.user.nick:'☁ '+S.user.nick):'👤 sin entrar')}
+function qAdd(s){if(!S.user)return;S.queue.push({op:'add',id:s.id,cat:s.cat,ms:s.t,pen:s.pen,d:s.d});save();flushQ()}
+function qUpd(s){if(!S.user)return;S.queue.push({op:'upd',id:s.id,pen:s.pen});save();flushQ()}
+function qDel(id){if(!S.user)return;S.queue.push({op:'del',id});save();flushQ()}
+let flushing=false;
+async function flushQ(){
+ if(flushing||!S.user||!S.queue.length||!apiOn()){updateBadge();return}
+ flushing=true;setSync('⏳ enviando…');let ok=true;
+ try{while(S.queue.length&&ok){const batch=S.queue.slice(0,200);
+   const r=await apiPost({action:'batch',nick:S.user.nick,code:S.user.code,ops:batch});
+   if(r.ok){S.queue.splice(0,batch.length);save()}
+   else{ok=false;if(r.error==='code'){S.user=null;save();showLogin('El código del grupo cambió. Escríbelo de nuevo.')}}}}
+ catch(e){ok=false;setSync('📴 sin conexión')}
+ flushing=false;if(ok)updateBadge()}
+async function syncDown(upload){
+ if(!S.user||!apiOn())return;
+ if(S.queue.length)await flushQ();if(S.queue.length)return;
+ try{const r=await apiGet({action:'mine',nick:S.user.nick,code:S.user.code});if(!r.ok)return;
+  const have=new Set(S.solves.map(s=>s.id));
+  r.rows.forEach(([n,c,ms,pen,d,id])=>{if(!have.has(id))S.solves.push({id,cat:c,t:ms,pen,d,scr:''})});
+  S.solves.sort((a,b)=>a.d-b.d);
+  if(upload){const sv=new Set(r.rows.map(x=>x[5]));S.solves.forEach(s=>{if(!sv.has(s.id))S.queue.push({op:'add',id:s.id,cat:s.cat,ms:s.t,pen:s.pen,d:s.d})})}
+  save();renderAll();if(upload)flushQ()}catch(e){}}
+
+function showLogin(msg){$('lmsg').textContent=msg||'';$('login').style.display='flex';updateBadge()}
+function hideLogin(){$('login').style.display='none'}
+async function doLogin(){
+ const nick=$('lnick').value.trim(),code=$('lcode').value.trim(),m=$('lmsg');
+ if(!NICK_RE.test(nick)){m.textContent='El apodo debe tener 2 a 16 letras o números (sin símbolos raros).';return}
+ if(!code){m.textContent='Escribe el código del grupo.';return}
+ m.textContent='Conectando…';
+ try{const ex=await apiGet({action:'exists',nick,code});
+  if(!ex.ok){m.textContent=ex.error==='code'?'Código incorrecto.':'No pude validar el apodo.';return}
+  if(ex.exists&&!confirm('El apodo "'+nick+'" ya existe. ¿Eres tú volviendo a entrar? Si es de otra persona, cancela y elige otro.'))return;
+  const j=await apiPost({action:'join',nick,code});if(!j.ok){m.textContent='No pude entrar. Intenta otra vez.';return}
+  S.user={nick,code};save();hideLogin();toast('👋 ¡Hola, '+nick+'!');updateBadge();await syncDown(true);renderAll()}
+ catch(e){m.textContent='No hay conexión con el servidor. Revisa internet.'}}
+$('lgo').onclick=doLogin;$('lskip').onclick=hideLogin;
+$('lcode').addEventListener('keydown',e=>{if(e.key==='Enter')doLogin()});
+$('lnick').addEventListener('keydown',e=>{if(e.key==='Enter')$('lcode').focus()});
+
+function renderAcct(){const a=$('acct');if(!a)return;
+ if(!apiOn()){a.innerHTML='Modo local: todavía no está conectada la hoja de Google.';return}
+ if(S.user){a.innerHTML='Apodo: <b>'+S.user.nick+'</b> · pendientes por enviar: '+S.queue.length+' <br><br><button class="btn" id="logout">Cerrar sesión</button>';
+  $('logout').onclick=()=>{if(confirm('¿Cerrar sesión? Tus tiempos quedan guardados en la nube y vuelven al entrar con el mismo apodo.'+(S.queue.length?' Ojo: hay '+S.queue.length+' cambios sin enviar que se perderán.':''))){S.user=null;S.solves=[];S.queue=[];save();renderAll();showLogin('')}}}
+ else{a.innerHTML='No has entrado al ranking. <br><br><button class="btn on" id="login2">Entrar</button>';$('login2').onclick=()=>showLogin('')}}
+
+let LB=null,lbM='single',lbP='all';
+async function loadLB(){
+ if(!apiOn()||!S.user){renderLB();return}
+ $('lbnote').textContent='Cargando…';
+ try{await flushQ();const r=await apiGet({action:'board',nick:S.user.nick,code:S.user.code});
+  if(r.ok)LB=r.rows;else if(r.error==='code'){S.user=null;save();showLogin('El código del grupo cambió.')}}
+ catch(e){$('lbnote').textContent='Sin conexión. Mostrando lo último que se descargó.'}
+ renderLB()}
+function computeBoard(rows,c0,metric,period,now){
+ const since=period==='week'?now-7*864e5:0,by={};
+ rows.forEach(([nick,c,ms,pen,d])=>{if(c!==c0||d<since)return;if(pen!=='DNF'&&!(ms>0))return;
+  (by[nick]=by[nick]||[]).push({d,v:pen==='DNF'?Infinity:ms+(pen===2?2000:0)})});
+ const out=[];
+ for(const nick in by){const v=by[nick].sort((a,b)=>a.d-b.d).map(x=>x.v);let best=null;
+  if(metric==='single'){const f=v.filter(x=>x<Infinity);if(f.length)best=Math.min(...f)}
+  else{const n=metric==='ao5'?5:12;for(let i=n-1;i<v.length;i++){const a=avgOf(v.slice(i+1-n,i+1));if(a<Infinity&&(best===null||a<best))best=a}}
+  if(best!==null)out.push({nick,best,n:v.length})}
+ return out.sort((a,b)=>a.best-b.best)}
+function renderLB(){
+ if(!$('lbbody'))return;$('lblabel').textContent='· '+cat;
+ document.querySelectorAll('#lbm button').forEach(b=>b.classList.toggle('on',b.dataset.m===lbM));
+ document.querySelectorAll('#lbp button[data-p]').forEach(b=>b.classList.toggle('on',b.dataset.p===lbP));
+ if(!apiOn()||!S.user){$('lbbody').innerHTML='';$('lbme').innerHTML='Entra con tu apodo y el código del grupo para ver el ranking. <br><br><button class="btn on" id="lbin">Entrar</button>';
+  if(apiOn())$('lbin').onclick=()=>showLogin('');else $('lbme').textContent='Falta conectar la hoja de Google para activar el ranking.';return}
+ if(!LB){$('lbbody').innerHTML='';$('lbme').textContent='Toca “Actualizar” para cargar el ranking.';return}
+ const B=computeBoard(LB,cat,lbM,lbP,Date.now());
+ const need=lbM==='ao5'?'Necesitas al menos 5 solves de '+cat+' para aparecer en el ao5.':lbM==='ao12'?'Necesitas al menos 12 solves de '+cat+' para aparecer en el ao12.':'';
+ const i=B.findIndex(x=>x.nick===S.user.nick);
+ $('lbme').innerHTML=i>=0?'Vas en el lugar <b>'+(i+1)+'</b> de '+B.length+' · tu marca: <b>'+fmt(B[i].best)+'</b>':(B.length?'Aún no apareces en esta lista. '+need:'Sé el primero en esta lista 🚀');
+ const med=['🥇','🥈','🥉'];
+ $('lbbody').innerHTML=B.map((x,k)=>'<tr class="'+(x.nick===S.user.nick?'me':'')+'"><td><span class="medal">'+(med[k]||(k+1))+'</span></td><td>'+x.nick.replace(/[<>&]/g,'')+'</td><td>'+fmt(x.best)+'</td><td>'+x.n+'</td></tr>').join('')||'<tr><td colspan=4 style="text-align:center;color:var(--mut)">Todavía no hay resultados</td></tr>';
+ $('lbnote').textContent=need}
+document.querySelectorAll('#lbm button').forEach(b=>b.onclick=()=>{lbM=b.dataset.m;renderLB()});
+document.querySelectorAll('#lbp button[data-p]').forEach(b=>b.onclick=()=>{lbP=b.dataset.p;renderLB()});
+$('lbref').onclick=loadLB;
+addEventListener('online',flushQ);setInterval(flushQ,60000);
+
+buildPicker();renderAll();updateBadge();
+if(apiOn()&&!S.user)showLogin('');else if(S.user){flushQ();syncDown(false)}
+ti.focus();
+</script></body></html>
